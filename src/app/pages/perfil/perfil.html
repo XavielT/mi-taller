@@ -1,0 +1,45 @@
+<div class="mt-page">
+  <mt-page-header title="Mi perfil" subtitle="Tus datos personales y tu acceso a Mi Taller." />
+
+  <section class="mt-card seccion">
+    <h2>Cuenta</h2>
+    <dl class="datos">
+      <div><dt>Correo</dt><dd>{{ email() }}</dd></div>
+      <div><dt>Taller</dt><dd>{{ taller()?.nombre ?? '—' }}</dd></div>
+      <div><dt>Rol</dt><dd>{{ rol() }}</dd></div>
+      @if (esAdminPlataforma()) {
+        <div><dt>Plataforma</dt><dd>Administrador de la plataforma</dd></div>
+      }
+    </dl>
+  </section>
+
+  <form class="mt-card seccion mt-stack" [formGroup]="formNombre" (ngSubmit)="guardarNombre()" novalidate>
+    <h2>Datos personales</h2>
+    <mt-input label="Nombre *" formControlName="nombre" />
+    @if (errorNombre(); as msg) {
+      <div class="mt-error" role="alert">{{ msg }}</div>
+    }
+    <div class="mt-actions">
+      <mt-button type="submit" [loading]="guardandoNombre()">Guardar</mt-button>
+    </div>
+  </form>
+
+  @if (conContrasena()) {
+    <form class="mt-card seccion mt-stack" [formGroup]="formClave" (ngSubmit)="cambiarClave()" novalidate>
+      <h2>Cambiar contraseña</h2>
+      <div class="mt-grid-2">
+        <mt-input label="Nueva contraseña *" type="password" hint="Mínimo 6 caracteres" formControlName="nueva" />
+        <mt-input label="Confirmar contraseña *" type="password" formControlName="confirmar" />
+      </div>
+      @if (formClave.hasError('noCoinciden') && formClave.controls.confirmar.touched) {
+        <div class="mt-error" role="alert">Las contraseñas no coinciden</div>
+      }
+      @if (errorClave(); as msg) {
+        <div class="mt-error" role="alert">{{ msg }}</div>
+      }
+      <div class="mt-actions">
+        <mt-button type="submit" [loading]="guardandoClave()">Cambiar contraseña</mt-button>
+      </div>
+    </form>
+  }
+</div>

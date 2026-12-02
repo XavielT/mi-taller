@@ -39,6 +39,11 @@ export class Header {
     if (q) void this.router.navigate(['/home/recepcion/clientes'], { queryParams: { q } });
   }
 
+  irPerfil(): void {
+    this.menuAbierto.set(false);
+    void this.router.navigate(['/home/perfil']);
+  }
+
   logout(): void {
     this.menuAbierto.set(false);
     void this.auth.signOut();

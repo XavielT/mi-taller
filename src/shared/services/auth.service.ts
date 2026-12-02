@@ -93,6 +93,12 @@ export class AuthService {
     if (error) throw new Error(mensajeAuth(error.message));
   }
 
+  /** Updates the display name stored in the auth metadata (no DB table involved). */
+  async updateNombre(nombre: string): Promise<void> {
+    const { error } = await this.client.auth.updateUser({ data: { nombre } });
+    if (error) throw new Error(mensajeAuth(error.message));
+  }
+
   async signOut(): Promise<void> {
     await this.client.auth.signOut();
     this.session.set(null);

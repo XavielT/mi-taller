@@ -77,6 +77,7 @@ export const routes: Routes = [
       { path: 'inventario', loadComponent: () => import('./pages/inventario/inventario').then((m) => m.Inventario) },
       { path: 'sucursales', loadComponent: () => import('./pages/sucursales/sucursales').then((m) => m.Sucursales) },
       { path: 'equipo', loadComponent: () => import('./pages/equipo/equipo').then((m) => m.Equipo) },
+      { path: 'perfil', loadComponent: () => import('./pages/perfil/perfil').then((m) => m.Perfil) },
       { path: 'configuracion', loadComponent: () => import('./pages/configuracion/configuracion').then((m) => m.Configuracion) },
     ],
   },

@@ -14,7 +14,7 @@
       <button class="avatar" type="button" aria-haspopup="menu" [attr.aria-expanded]="menuAbierto()" (click)="menuAbierto.set(!menuAbierto())">{{ initials() }}</button>
       @if (menuAbierto()) {
         <div class="user__menu" role="menu">
-          <button type="button" role="menuitem" disabled title="Próximamente">Mi perfil <small>Próximamente</small></button>
+          <button type="button" role="menuitem" (click)="irPerfil()">Mi perfil</button>
           <button type="button" role="menuitem" (click)="logout()">Cerrar sesión</button>
         </div>
       }
