@@ -1,6 +1,8 @@
 import { Component, computed, inject, output, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { InstalarService } from '../../services/instalar.service';
+import { ToastService } from '../../ui';
 
 /** Up to two initials from the user's name, falling back to the first letter of the email. */
 export function iniciales(name?: string | null, email?: string | null): string {
@@ -24,6 +26,8 @@ export function iniciales(name?: string | null, email?: string | null): string {
 export class Header {
   private auth = inject(AuthService);
   private router = inject(Router);
+  private toast = inject(ToastService);
+  readonly instalarSvc = inject(InstalarService);
 
   busqueda = signal('');
   menuToggle = output<void>();
@@ -42,6 +46,15 @@ export class Header {
   irPerfil(): void {
     this.menuAbierto.set(false);
     void this.router.navigate(['/home/perfil']);
+  }
+
+  async instalar(): Promise<void> {
+    this.menuAbierto.set(false);
+    if (this.instalarSvc.puedeInstalar()) {
+      await this.instalarSvc.instalar();
+      return;
+    }
+    this.toast.info('En iPhone: toca el botón Compartir de Safari y elige "Añadir a pantalla de inicio".');
   }
 
   irAyuda(): void {

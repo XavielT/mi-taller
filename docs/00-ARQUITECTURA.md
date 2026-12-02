@@ -94,7 +94,7 @@ Paleta y fuentes de `styles.scss` (navy `--primary #002547`, naranja `--secondar
 - Login social: solo Google. ITBIS 18 %. Vencimiento factura 30 días. Plan Gratis: 1 sucursal / 3 usuarios / 30 OT por mes. Un usuario puede estar en varios talleres. Estados de OT y factura: ver `CLAUDE.md`. Kanban con HTML5 drag & drop nativo. PDF de factura = vista imprimible (`@media print`).
 
 ## 8. Backlog arquitectónico
-Inventario con descuento automático · sucursales múltiples en UI · citas y recordatorios · cotizaciones con aprobación por link · NCF automáticos y 606/607/e-CF · cobro de planes · landing pública · portal del cliente · PWA para mecánicos · migración a proyecto Supabase propio.
+Inventario con descuento automático · sucursales múltiples en UI · citas y recordatorios · cotizaciones con aprobación por link · NCF automáticos y 606/607/e-CF · cobro de planes · landing pública · portal del cliente · migración a proyecto Supabase propio.
 
 
 ## Administrador de la plataforma
@@ -127,3 +127,6 @@ Stock = suma de `movimientos_inventario` (entrada +, salida −, ajuste con sign
 
 ## Ajustes del advisor (migración 010)
 `auth.uid()` evaluado una vez por consulta en políticas RLS, índices en llaves foráneas por sucursal/artículo/plan y `search_path` fijo en `_hash_token`. Los avisos "SECURITY DEFINER ejecutable por authenticated" de las RPC de `mitaller` son por diseño: cada una valida el rol dentro.
+
+## PWA (2026-12-02)
+App instalable en Android (Chrome: "Instalar la app" en el menú del avatar) y iPhone (Safari → Compartir → "Añadir a pantalla de inicio"; el menú muestra las instrucciones). `public/manifest.webmanifest` + iconos en `public/icons/` (generados desde el logo; el `maskable` deja margen de seguridad), `@angular/service-worker` con `ngsw-config.json` (solo build de producción). El service worker guarda únicamente el shell de la app y los recursos estáticos: **los datos de Supabase nunca se cachean**, así que sin internet se abre la app pero no hay datos. Las versiones nuevas se descargan solas y se aplican en el siguiente cambio de pantalla (aviso con toast). `ngsw-worker.js` y `ngsw.json` salen con `Cache-Control: no-cache` desde `vercel.json`. Un APK (Capacitor o TWA) queda como paso opcional para Google Play.

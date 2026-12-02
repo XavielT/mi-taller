@@ -1,4 +1,5 @@
-import { ApplicationConfig, DEFAULT_CURRENCY_CODE, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, DEFAULT_CURRENCY_CODE, LOCALE_ID, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideServiceWorker } from '@angular/service-worker';
 import { registerLocaleData } from '@angular/common';
 import localeEsDO from '@angular/common/locales/es-DO';
 import { provideRouter, withNavigationErrorHandler, withRouterConfig } from '@angular/router';
@@ -21,6 +22,8 @@ export const appConfig: ApplicationConfig = {
       }),
       withRouterConfig({ resolveNavigationPromiseOnError: true }),
     ),
+    // Service worker only in production builds (ngsw-config.json); the app shell and assets work offline, data never does.
+    provideServiceWorker('ngsw-worker.js', { enabled: !isDevMode(), registrationStrategy: 'registerWhenStable:30000' }),
     provideAnimations(),
     provideHttpClient(),
     { provide: LOCALE_ID, useValue: 'es-DO' },
