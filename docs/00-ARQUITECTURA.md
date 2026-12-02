@@ -103,6 +103,14 @@ Nivel por encima de los roles de cada taller: usuarios listados en `mitaller.adm
 - Suspender un taller (`talleres.activo = false`) hace que `es_miembro` y `rol_en_taller` devuelvan falso: el RLS bloquea lectura y escritura. `mis_talleres` lo sigue listando para mostrar `/suspendido`.
 - Frontend: ruta `/admin` con `adminGuard`; `TallerStore.esAdminPlataforma` se carga junto a los talleres. Un admin sin taller entra directo a `/admin` en lugar de `/onboarding`.
 
+### Panel de administración v2 (migración 012, 2026-12-02)
+- Pestañas de `/admin`: Resumen (MRR, talleres nuevos/activos, serie de 6 meses, talleres en riesgo = activos sin órdenes en 14 días), Talleres (búsqueda, filtros, CSV, detalle con uso vs. límites del plan, equipo, notas internas e historial), Usuarios, Reportes, Anuncios, Planes (editar precio y límites) y Auditoría.
+- **Auditoría:** `admin_auditoria` solo se escribe con `_auditar()` (sin EXECUTE para ningún rol cliente) desde las RPC `admin_*`. Se registran: plan cambiado/editado, suspender/reactivar, notas, anuncios, reportes atendidos y entrada/salida de soporte.
+- **Soporte (entrar como propietario):** `admin_iniciar_soporte(taller, motivo)` crea una fila en `soporte_sesiones` (motivo obligatorio, vence en 2 h, una abierta por administrador). Mientras dura, `es_miembro`, `rol_en_taller` (devuelve `propietario`) y `mis_talleres` incluyen ese taller, así que el RLS normal aplica sin saltarse nada. Los cambios hechos en soporte **son reales**; solo se auditan el inicio y el fin, no cada edición. Franja roja "Modo soporte" con botón de salida; el `tallerGuard` deja entrar aunque el taller esté suspendido. **Esto reemplaza la regla anterior de que el administrador nunca ve datos de un taller.**
+- **Reportes/sugerencias:** `reportes` (con `taller_id`), enviados con `enviar_reporte` (máx. 10 por día por usuario); el usuario ve sus reportes y la respuesta en `/home/ayuda`; el administrador los atiende en `/admin`.
+- **Anuncios:** tabla `anuncios`, lectura por cualquier usuario autenticado cuando está activo y vigente; franja en el panel de cada taller.
+- Tablas de plataforma sin `taller_id` (`admin_auditoria`, `soporte_sesiones`, `anuncios`): sin políticas, solo RPC. `admin_notas` y `reportes` sí llevan `taller_id`.
+
 ## Registro en el proyecto compartido x-core
 El trigger `public.enforce_invite_only` (Music Hub) rechaza registros salvo correo permitido, invitación o `raw_user_meta_data.app` autorizado. Mi Taller envía `app: 'mitaller'` y requiere agregarlo a esa lista (migración `004`). Mover Mi Taller a su propio proyecto elimina esta dependencia.
 

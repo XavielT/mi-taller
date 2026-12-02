@@ -44,6 +44,11 @@ export class Header {
     void this.router.navigate(['/home/perfil']);
   }
 
+  irAyuda(): void {
+    this.menuAbierto.set(false);
+    void this.router.navigate(['/home/ayuda']);
+  }
+
   logout(): void {
     this.menuAbierto.set(false);
     void this.auth.signOut();

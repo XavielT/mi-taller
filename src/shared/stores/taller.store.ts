@@ -1,4 +1,5 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { SoporteActivo } from '../models/admin.model';
 import { Plan } from '../models/plan.model';
 import { Rol, Sucursal, Taller } from '../models/taller.model';
 import { AuthService } from '../services/auth.service';
@@ -42,6 +43,8 @@ export class TallerStore {
   readonly cargado = signal(false);
   /** true si el usuario figura en `admins_plataforma` (dueño del SaaS); habilita la ruta /admin. */
   readonly esAdminPlataforma = signal(false);
+  /** Sesión de soporte abierta: el administrador de la plataforma actúa dentro de este taller como propietario. */
+  readonly soporte = signal<SoporteActivo | null>(null);
 
   /** Active taller id; every domain service scopes its queries with it. */
   readonly tallerId = computed(() => this.tallerActivo()?.id ?? null);
@@ -89,8 +92,13 @@ export class TallerStore {
     this.cargando.set(true);
     try {
       await this.aceptarInvitacionPendiente();
-      const [talleres, admin] = await Promise.all([this.client.rpc('mis_talleres'), this.client.rpc('es_admin_plataforma')]);
+      const [talleres, admin, soporte] = await Promise.all([
+        this.client.rpc('mis_talleres'),
+        this.client.rpc('es_admin_plataforma'),
+        this.client.rpc('soporte_activo'),
+      ]);
       this.esAdminPlataforma.set(admin.data === true);
+      this.soporte.set((soporte.data as SoporteActivo | null) ?? null);
       const { data, error } = talleres;
       if (error) throw aError(error, 'No se pudieron cargar tus talleres');
       const lista = (data ?? []) as Taller[];
@@ -119,6 +127,7 @@ export class TallerStore {
     this.rol.set(null);
     this.plan.set(null);
     this.esAdminPlataforma.set(false);
+    this.soporte.set(null);
     this.cargado.set(false);
     guardar(null);
   }
@@ -149,7 +158,8 @@ export class TallerStore {
 
       const lista = (sucursales.data ?? []) as Sucursal[];
       const fila = miembro.data as { rol: Rol; sucursal_id: string | null } | null;
-      this.rol.set(fila?.rol ?? null);
+      // Sin membresía pero con sesión de soporte para este taller: la base de datos lo trata como propietario.
+      this.rol.set(fila?.rol ?? (this.soporte()?.taller_id === tallerId ? 'propietario' : null));
       this.sucursales.set(lista);
       this.sucursalActiva.set(lista.find((s) => s.id === fila?.sucursal_id) ?? lista[0] ?? null);
       this.plan.set((suscripcion.data as unknown as { plan: Plan | null } | null)?.plan ?? null);

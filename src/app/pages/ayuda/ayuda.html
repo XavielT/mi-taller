@@ -1,0 +1,37 @@
+<div class="mt-page">
+  <mt-page-header title="Reportes y sugerencias" subtitle="Cuéntanos qué mejorar o qué no te funciona. Te respondemos aquí mismo." />
+
+  <form class="mt-card seccion mt-stack" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+    <h2>Nuevo mensaje</h2>
+    <mt-select label="Tipo" [options]="tipos" formControlName="tipo" />
+    <mt-input label="Asunto *" formControlName="asunto" />
+    <mt-input label="Mensaje *" [rows]="5" hint="Máximo 2000 caracteres" formControlName="mensaje" />
+    @if (error(); as msg) {
+      <div class="mt-error" role="alert">{{ msg }}</div>
+    }
+    <div class="mt-actions">
+      <mt-button type="submit" [loading]="enviando()">Enviar</mt-button>
+    </div>
+  </form>
+
+  <h2 class="titulo">Mis mensajes</h2>
+  @if (cargando()) {
+    <p class="mt-muted">Cargando...</p>
+  } @else {
+    @for (r of reportes(); track r.id) {
+      <article class="mt-card reporte">
+        <header>
+          <strong>{{ r.asunto }}</strong>
+          <span class="chip chip--{{ r.estado }}">{{ etiquetaEstado[r.estado] }}</span>
+        </header>
+        <div class="mt-muted">{{ etiquetaTipo[r.tipo] }} · {{ r.created_at | date: 'dd/MM/yyyy HH:mm' }}</div>
+        <p>{{ r.mensaje }}</p>
+        @if (r.respuesta) {
+          <div class="respuesta"><strong>Respuesta de Mi Taller:</strong> {{ r.respuesta }}</div>
+        }
+      </article>
+    } @empty {
+      <mt-empty-state title="Aún no has enviado nada" text="Tus sugerencias y reportes aparecerán aquí con su estado." />
+    }
+  }
+</div>

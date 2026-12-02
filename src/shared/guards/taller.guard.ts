@@ -21,5 +21,6 @@ export const tallerGuard: CanActivateFn = async () => {
   }
   const taller = store.tallerActivo();
   if (!taller) return router.createUrlTree([store.esAdminPlataforma() ? '/admin' : '/onboarding']);
-  return taller.activo === false ? router.createUrlTree(['/suspendido']) : true;
+  // En una sesión de soporte el administrador puede entrar aunque el taller esté suspendido.
+  return taller.activo === false && !store.soporte() ? router.createUrlTree(['/suspendido']) : true;
 };

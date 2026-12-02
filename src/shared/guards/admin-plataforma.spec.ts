@@ -8,7 +8,7 @@ import { adminGuard } from './admin.guard';
 import { tallerGuard } from './taller.guard';
 
 /** Minimal TallerStore double: the guards only read these signals and call `cargar()`. */
-function tiendaFalsa(opts: { admin: boolean; taller?: Partial<Taller> | null; cargado?: boolean }) {
+function tiendaFalsa(opts: { admin: boolean; taller?: Partial<Taller> | null; cargado?: boolean; soporte?: boolean }) {
   const cargado = signal(opts.cargado ?? false);
   let cargas = 0;
   return {
@@ -17,6 +17,7 @@ function tiendaFalsa(opts: { admin: boolean; taller?: Partial<Taller> | null; ca
       cargado,
       esAdminPlataforma: signal(opts.admin),
       tallerActivo: signal((opts.taller ?? null) as Taller | null),
+      soporte: signal(opts.soporte ? { taller_id: 'a', taller_nombre: 'A', motivo: 'prueba', expira: '2099-01-01' } : null),
       cargar: () => {
         cargas++;
         cargado.set(true);
@@ -69,6 +70,11 @@ describe('tallerGuard with platform admins and suspended tallers', () => {
 
   it('sends members of a suspended taller to /suspendido', async () => {
     expect(await url(tallerGuard, true, tiendaFalsa({ admin: false, taller: { id: 'a', activo: false } }))).toBe('/suspendido');
+  });
+
+  it('lets a platform admin in a support session enter a suspended taller', async () => {
+    const t = tiendaFalsa({ admin: true, taller: { id: 'a', activo: false }, soporte: true });
+    expect(await url(tallerGuard, true, t)).toBe(true);
   });
 
   it('lets members of an active taller in', async () => {
