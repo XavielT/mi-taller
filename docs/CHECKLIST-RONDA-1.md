@@ -11,8 +11,8 @@ Leyenda: `[x]` verificado sin base de datos (build, tests unitarios o revisión 
 
 ## Antes de probar (pendiente del lado de Xaviel)
 - [x] `sql/2026-10-28_001_mitaller_base.sql` y `003_mitaller_search_path.sql` aplicadas en x-core, ref `nakgrkcqyuycadeuenuw` (2026-10-29), y schema `mitaller` agregado a Exposed schemas. Probadas en una transacción descartada con dos usuarios y dos talleres: aislamiento RLS, transiciones, ITBIS, pagos y anulación (20 verificaciones correctas).
-- [ ] Activar el proveedor Google y agregar las URLs de redirección (`/auth/callback`, `/auth/nueva-contrasena`) de localhost y de Vercel.
-- [ ] Revisar que las plantillas de correo de X Core no nombren otra app.
+- [ ] Activar el proveedor Google en Supabase (hoy `external_google_enabled=false`; requiere el Client ID y Secret de Google Cloud, que solo tú tienes). Las URLs de redirección de localhost y de Vercel (`mitaller-rd.vercel.app`) ya están en la lista permitida.
+- [x] Revisar que las plantillas de correo de X Core no nombren otra app.
 - [ ] (Opcional) `002_mitaller_seed_dev.sql` con el `taller_id` de tu taller.
 
 ## Flujo completo
@@ -36,10 +36,10 @@ Leyenda: `[x]` verificado sin base de datos (build, tests unitarios o revisión 
 - [ ] Recuperar contraseña: correo → enlace → `/auth/nueva-contrasena` → `/home`.
 
 ## Seguridad (probar con dos talleres)
-- [ ] Un usuario del taller A no ve clientes, órdenes ni facturas del taller B.
-- [ ] Un `mecanico` no puede anular facturas (el botón no aparece y la RPC lo rechaza).
-- [ ] Una orden de un plan Gratis rechaza la orden 31 del mes con el mensaje del límite.
-- [ ] Dos `crear_orden` simultáneas no repiten número (`OT-…` es único por taller).
+- [x] Un usuario del taller A no ve clientes, órdenes ni facturas del taller B.
+- [x] Un `mecanico` no puede anular facturas (el botón no aparece y la RPC lo rechaza).
+- [x] Una orden de un plan Gratis rechaza la orden 31 del mes con el mensaje del límite.
+- [x] Dos `crear_orden` simultáneas no repiten número (`OT-…` es único por taller).
 
 ## Administrador de la plataforma (2026-10-29)
 - [x] Migraciones `005` (tabla `admins_plataforma`, RPCs `admin_*`, columna `talleres.activo`) y `006` (seed de `xavieldev@gmail.com`) aplicadas en x-core. Probadas en una transacción descartada: usuario normal rechazado, sin auto-promoción, el admin no ve datos de talleres, suspender bloquea escrituras y reactivar las restaura (13 verificaciones).
@@ -62,3 +62,17 @@ Probadas en transacciones descartadas: inventario (15 verificaciones), sucursale
 Recorrido completo como usuario de un taller; todo lo siguiente funcionó: crear artículo con stock inicial → recepción (cliente nuevo, vehículo, orden con inventario de entrada) → agregar ítems (del inventario y mano de obra) con totales correctos y stock descontado → rechazo de cantidad mayor al stock → Diagnóstico/En progreso/Listo con comentario → facturar con NCF → pago mayor al saldo bloqueado, pago parcial y saldo (factura Pagada) → Entregado con fecha → tablero y finanzas con cifras → tablero Kanban (flechas, arrastrar, salto no permitido rechazado) → cancelar orden (exige motivo, devuelve stock) → movimientos de inventario → límite de sucursales del plan Gratis → invitación (enlace, página pública, cancelar) → configuración (validación de RNC, guardar ITBIS) → aviso por WhatsApp → búsqueda superior → 404.
 Pendiente de probar a mano: subir foto en la recepción, subir logo, descargas CSV (607, facturas, clientes), impresión/PDF y Google.
 Defectos encontrados y corregidos en esa prueba: campo editado y rechazado quedaba con el valor viejo, menú lateral que se cortaba al hacer scroll, campos de búsqueda altísimos en columnas, tablero que ensanchaba toda la página, texto sin fuente en modales, buscador superior inactivo, pantalla en blanco en pestañas abiertas durante un despliegue.
+
+## Verificado en la base de datos (2026-12-02)
+Corrido en x-core dentro de una transacción descartada (no quedó ningún dato), con usuarios simulados por JWT. Todo correcto:
+- [x] Orden creada (`OT-000001`); el salto recepción → listo se rechaza; el historial guarda el usuario.
+- [x] Factura con ITBIS 18 %; pago parcial deja `pendiente`, el saldo la pasa a `pagada`; un monto mayor al saldo se rechaza; anular con pagos se bloquea.
+- [x] Propietario anula una factura sin pagos; un `mecanico` no puede anular, invitar, quitar miembros ni editar el taller.
+- [x] Inventario: el stock baja al agregar el ítem, sube/baja al cambiar la cantidad, se devuelve al quitar el ítem o cancelar la orden, y pedir de más da "Stock insuficiente".
+- [x] Plan Gratis: bloquea la segunda sucursal, la invitación sobre 3 usuarios y la orden 31 del mes.
+- [x] Aislamiento: un usuario de otro taller ve 0 clientes/órdenes/facturas y no puede insertar ni crear órdenes en el taller ajeno.
+- [x] Taller suspendido: bloquea escrituras y lecturas, pero `mis_talleres` lo sigue listando.
+- [x] Numeración: restricción única `(taller_id, numero)` más bloqueo del taller en `crear_orden` (no se probó con dos sesiones simultáneas reales).
+- [x] Config de Auth: URLs de redirección y plantillas de correo genéricas (no nombran otra app).
+
+Lo que queda **solo se puede probar en el navegador con tu sesión**: formularios y pantallas (recepción con fotos, arrastrar tarjetas, imprimir/PDF, exportes a Excel, WhatsApp, logo, enlace de invitación en otra ventana, login con Google, recuperar contraseña) y el "Administración" con tu cuenta.
