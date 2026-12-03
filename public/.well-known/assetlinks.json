@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.mitallerd.app",
+    "sha256_cert_fingerprints": ["2F:48:98:A5:86:33:D5:3B:84:9F:69:91:89:86:F5:E4:04:DD:B2:A5:EB:5A:73:7A:97:CA:29:6C:7D:3F:CB:AE"]
+  }
+}]
